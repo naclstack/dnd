@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D&D One-Shot — Charakterbögen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Source+Sans+3:wght@400;600&display=swap');
+
+  :root {
+    --parchment: #f5ead6;
+    --parchment-dark: #e8d5b0;
+    --ink: #1a1208;
+    --ink-light: #3d2c0e;
+    --red: #8b1a1a;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --steel: #4a5568;
+    --steel-light: #718096;
+    --shadow: rgba(26,18,8,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #2a1c0a;
+    background-image:
+      radial-gradient(ellipse at top, #3d2c0e 0%, #1a0e04 100%);
+    min-height: 100vh;
+    font-family: 'Source Sans 3', sans-serif;
+    color: var(--ink);
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 300px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1.5rem auto 0;
+  }
+  .header-eyebrow {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 0.6rem;
+  }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--gold-light);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    line-height: 1.15;
+  }
+  .header-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: #c8a96e;
+    margin-top: 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  /* ── NAV PILLS ── */
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 1rem 2rem;
+  }
+  nav a {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--parchment);
+    background: rgba(200,146,42,0.15);
+    border: 1px solid rgba(200,146,42,0.4);
+    border-radius: 2px;
+    padding: 0.35rem 0.9rem;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  nav a:hover { background: rgba(200,146,42,0.3); border-color: var(--gold); }
+
+  /* ── SCROLL CONTAINER ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  /* ── CHARACTER CARD ── */
+  .card {
+    background: var(--parchment);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    border-radius: 3px;
+    box-shadow: 0 8px 40px var(--shadow), 0 2px 0 var(--gold) inset;
+    overflow: hidden;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .card-header {
+    background: var(--ink);
+    padding: 1.4rem 1.8rem 1.2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 3px solid var(--gold);
+  }
+  .card-header-left .player-name {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.2rem;
+  }
+  .card-header-left h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--parchment);
+    line-height: 1;
+  }
+  .card-header-left .char-subtitle {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: #a08050;
+    font-size: 0.92rem;
+    margin-top: 0.25rem;
+  }
+
+  .stat-badges {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .badge {
+    text-align: center;
+    background: rgba(200,146,42,0.12);
+    border: 1px solid rgba(200,146,42,0.35);
+    border-radius: 2px;
+    padding: 0.3rem 0.7rem;
+    min-width: 56px;
+  }
+  .badge-label {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+  }
+  .badge-val {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--parchment);
+    display: block;
+    line-height: 1.1;
+  }
+  .badge-val.warn { color: #ff9966; }
+
+  .card-body {
+    padding: 1.5rem 1.8rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+  }
+  @media (max-width: 580px) {
+    .card-body { grid-template-columns: 1fr; }
+    .card-header { flex-direction: column; align-items: flex-start; }
+    .stat-badges { justify-content: flex-start; }
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--red);
+    border-bottom: 1px solid var(--parchment-dark);
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Attribute grid */
+  .attr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .attr-box {
+    background: var(--parchment-dark);
+    border: 1px solid #d4b88a;
+    border-radius: 2px;
+    text-align: center;
+    padding: 0.4rem 0.2rem;
+  }
+  .attr-name {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .attr-val {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+    line-height: 1.2;
+  }
+  .attr-mod {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.7rem;
+    color: var(--steel-light);
+  }
+
+  /* Combat row */
+  .combat-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .combat-stat {
+    flex: 1;
+    min-width: 60px;
+    background: var(--parchment-dark);
+    border: 1px solid #d4b88a;
+    border-radius: 2px;
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+  }
+  .combat-stat .cs-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--steel);
+    display: block;
+  }
+  .combat-stat .cs-val {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .combat-stat.highlight { border-color: var(--gold); background: #f0e4c4; }
+
+  /* List items */
+  .feature-list { list-style: none; }
+  .feature-list li {
+    font-size: 0.9rem;
+    color: var(--ink-light);
+    line-height: 1.5;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--parchment-dark);
+  }
+  .feature-list li:last-child { border-bottom: none; }
+  .feature-list li strong {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 0.1rem;
+  }
+
+  .span-full { grid-column: 1 / -1; }
+
+  /* Attack block */
+  .attack-block {
+    background: var(--ink);
+    color: var(--parchment);
+    border-radius: 2px;
+    padding: 0.6rem 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .attack-block .atk-weapon {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    flex: 1;
+    min-width: 100px;
+  }
+  .attack-block .atk-hit, .attack-block .atk-dmg {
+    text-align: center;
+  }
+  .attack-block .atk-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--steel-light);
+    display: block;
+  }
+  .attack-block .atk-num {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  /* Warning banner */
+  .warn-banner {
+    background: #3d1010;
+    border-left: 3px solid #c0392b;
+    color: #f5a0a0;
+    font-size: 0.82rem;
+    padding: 0.5rem 0.9rem;
+    margin: 0 1.8rem 1rem;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* ── OVERVIEW TABLE ── */
+  .overview {
+    background: var(--parchment);
+    border-radius: 3px;
+    box-shadow: 0 8px 40px var(--shadow), 0 2px 0 var(--gold) inset;
+    padding: 1.5rem 1.8rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .overview h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    letter-spacing: 0.06em;
+  }
+  .overview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .overview-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    border-bottom: 2px solid var(--parchment-dark);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+  }
+  .overview-table td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--parchment-dark);
+    color: var(--ink-light);
+    vertical-align: top;
+  }
+  .overview-table tr:last-child td { border-bottom: none; }
+  .overview-table td:first-child { font-family: 'Cinzel', serif; color: var(--ink); font-size: 0.9rem; }
+  .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    margin: 0.1rem 0.15rem 0.1rem 0;
+  }
+  .tag-tank { background: #c0392b22; color: #8b1a1a; border: 1px solid #c0392b44; }
+  .tag-dps { background: #c8922a22; color: #8b5a00; border: 1px solid #c8922a44; }
+  .tag-support { background: #27ae6022; color: #145a32; border: 1px solid #27ae6044; }
+  .tag-fragil { background: #e74c3c33; color: #c0392b; border: 1px solid #e74c3c; font-weight: 700; }
+
+  /* homebrew note */
+  .homebrew-note {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: var(--steel-light);
+    margin-top: 0.3rem;
+  }
+
+  /* footer */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: #8b6830;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Stufe 1 · One-Shot</div>
+  <h1>🐉 D&D Charakterbögen</h1>
+  <div class="header-sub">Acht Helden. Eine Geschichte. Kein Zurück.</div>
+</header>
+
+<nav>
+  <a href="#uebersicht">Übersicht</a>
+  <a href="#rosi">Rosi — Barbar</a>
+  <a href="#sebastian">Sebastian — Sorcerer</a>
+  <a href="#tim">Tim — Paladin</a>
+  <a href="#thomas">Thomas — Paladin</a>
+  <a href="#rida">Rida — Ranger</a>
+</nav>
+
+<main>
+
+  <!-- ══ OVERVIEW ══ -->
+  <section class="overview" id="uebersicht">
+    <h2>📋 Gruppe auf einen Blick</h2>
+    <table class="overview-table">
+      <thead>
+        <tr>
+          <th>Charakter</th>
+          <th>Klasse</th>
+          <th>AC</th>
+          <th>HP</th>
+          <th>Rollen</th>
+          <th>Notizen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Rosi</td>
+          <td>Barbar</td>
+          <td>14</td>
+          <td>12</td>
+          <td><span class="tag tag-tank">Tank</span><span class="tag tag-dps">DPS</span></td>
+          <td>Vorne dran, aber nur 12 HP</td>
+        </tr>
+        <tr>
+          <td>Sebastian</td>
+          <td>Sorcerer</td>
+          <td>12</td>
+          <td>10</td>
+          <td><span class="tag tag-dps">Ranged DPS</span></td>
+          <td><span class="tag tag-fragil">⚠ Fragil</span> Hinten bleiben!</td>
+        </tr>
+        <tr>
+          <td>Tim</td>
+          <td>Paladin</td>
+          <td>18</td>
+          <td>13</td>
+          <td><span class="tag tag-tank">Tank</span><span class="tag tag-support">Support</span></td>
+          <td>AC 18 exzellent, Bless ist stark</td>
+        </tr>
+        <tr>
+          <td>Thomas (Dante)</td>
+          <td>Paladin</td>
+          <td>18</td>
+          <td>13</td>
+          <td><span class="tag tag-tank">Tank</span><span class="tag tag-support">Defense</span></td>
+          <td>AC 18, Shield of Faith</td>
+        </tr>
+        <tr>
+          <td>Rida (Lunara)</td>
+          <td>Ranger</td>
+          <td>15</td>
+          <td>10</td>
+          <td><span class="tag tag-dps">Ranged DPS</span></td>
+          <td>Hohe DEX, Heimlichkeit</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══ ROSI ══ -->
+  <section class="card" id="rosi">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="player-name">Spielerin: Rosi</div>
+        <h2>Rosi</h2>
+        <div class="char-subtitle">Elf · Barbar · Totemkrieger (Eisenfaust) · Stufe 1</div>
+      </div>
+      <div class="stat-badges">
+        <div class="badge"><span class="badge-label">AC</span><span class="badge-val">14</span></div>
+        <div class="badge"><span class="badge-label">HP</span><span class="badge-val">12</span></div>
+        <div class="badge"><span class="badge-label">Init</span><span class="badge-val">+2</span></div>
+        <div class="badge"><span class="badge-label">Prof</span><span class="badge-val">+2</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div>
+        <div class="section-title">Attribute</div>
+        <div class="attr-grid">
+          <div class="attr-box"><span class="attr-name">STR</span><span class="attr-val">16</span><span class="attr-mod">+3</span></div>
+          <div class="attr-box"><span class="attr-name">DEX</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">CON</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">INT</span><span class="attr-val">8</span><span class="attr-mod">−1</span></div>
+          <div class="attr-box"><span class="attr-name">WIS</span><span class="attr-val">10</span><span class="attr-mod">+0</span></div>
+          <div class="attr-box"><span class="attr-name">CHA</span><span class="attr-val">8</span><span class="attr-mod">−1</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Kampf</div>
+        <div class="combat-row">
+          <div class="combat-stat highlight"><span class="cs-label">Angriff</span><span class="cs-val">+5</span></div>
+          <div class="combat-stat"><span class="cs-label">Schaden</span><span class="cs-val">1d12+3</span></div>
+          <div class="combat-stat"><span class="cs-label">Bewegung</span><span class="cs-val">30 ft</span></div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="attack-block">
+            <span class="atk-weapon">⚔ Streitaxt (Melee)</span>
+            <div class="atk-hit"><span class="atk-label">Treffer</span><span class="atk-num">+5</span></div>
+            <div class="atk-dmg"><span class="atk-label">Schaden</span><span class="atk-num">1d12+3</span></div>
+          </div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="section-title">Rettungswürfe</div>
+          <ul class="feature-list">
+            <li>STR +5 &nbsp;·&nbsp; CON +4</li>
+          </ul>
+          <div class="section-title" style="margin-top:0.7rem;">Fertigkeiten</div>
+          <ul class="feature-list">
+            <li>Athletik +5 &nbsp;·&nbsp; Überlebenskunst +2 &nbsp;·&nbsp; Einschüchtern −1</li>
+          </ul>
+        </div>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Klassen-Features</div>
+        <ul class="feature-list">
+          <li><strong>Barbarenwut (Bonusaktion)</strong>1 Minute. Widerstand gegen Schaden (außer psychisch). Per Bonusaktion aktivieren.</li>
+          <li><strong>Unarmored Defense</strong>AC = 10 + DEX-Mod + CON-Mod, solange keine Rüstung getragen wird.</li>
+          <li><strong>Gefahrensinn</strong>Vorteil auf DEX-Saves bei Gefahren, die du nicht vollständig vorhersehen kannst.</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Ausrüstung</div>
+        <ul class="feature-list">
+          <li>Streitaxt · Seil (10 ft) · Gürtelbeutel · Reisekleidung · (Lederrüstung — nicht genutzt) · 1× Heiltrank (optional)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SEBASTIAN ══ -->
+  <section class="card" id="sebastian">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="player-name">Spieler: Sebastian</div>
+        <h2>Sebastian</h2>
+        <div class="char-subtitle">Mensch · Sorcerer · Drakonische Blutlinie (Feuer) · Stufe 1</div>
+      </div>
+      <div class="stat-badges">
+        <div class="badge"><span class="badge-label">AC</span><span class="badge-val warn">12</span></div>
+        <div class="badge"><span class="badge-label">HP</span><span class="badge-val warn">10</span></div>
+        <div class="badge"><span class="badge-label">Init</span><span class="badge-val">+2</span></div>
+        <div class="badge"><span class="badge-label">DC</span><span class="badge-val">13</span></div>
+      </div>
+    </div>
+    <div class="warn-banner">⚠ AC 12 und nur 10 HP — Sebastian gehört ins Hinterfeld! Nie in Nahkampfreichweite.</div>
+    <div class="card-body">
+      <div>
+        <div class="section-title">Attribute</div>
+        <div class="attr-grid">
+          <div class="attr-box"><span class="attr-name">STR</span><span class="attr-val">8</span><span class="attr-mod">−1</span></div>
+          <div class="attr-box"><span class="attr-name">DEX</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">CON</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">INT</span><span class="attr-val">10</span><span class="attr-mod">+0</span></div>
+          <div class="attr-box"><span class="attr-name">WIS</span><span class="attr-val">10</span><span class="attr-mod">+0</span></div>
+          <div class="attr-box"><span class="attr-name">CHA</span><span class="attr-val">16</span><span class="attr-mod">+3</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Zauberei</div>
+        <div class="combat-row">
+          <div class="combat-stat highlight"><span class="cs-label">Save DC</span><span class="cs-val">13</span></div>
+          <div class="combat-stat highlight"><span class="cs-label">Spell Att.</span><span class="cs-val">+5</span></div>
+          <div class="combat-stat"><span class="cs-label">Slots (L1)</span><span class="cs-val">2</span></div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="section-title">Fertigkeiten</div>
+          <ul class="feature-list">
+            <li>Arkane Kunde +2 &nbsp;·&nbsp; Wahrnehmung +2</li>
+          </ul>
+        </div>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Cantrips</div>
+        <ul class="feature-list">
+          <li><strong>Feuerfunke (Fire Bolt)</strong>Fernangriff, Reichweite 120 ft. Schaden: 1d10 Feuer bei Treffer.</li>
+          <li><strong>Tanzende Lichter (Dancing Lights)</strong>4 Lichter, je Quadrat. Pro Runde neu arrangierbar (Bonusaktion).</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Zauber Stufe 1 (2 Slots · DC 13)</div>
+        <ul class="feature-list">
+          <li><strong>Hexenfeuer (Burning Hands)</strong>15-ft Kegel. DEX-Save (DC 13): Fehlschlag → 3d6 Feuerschaden, Erfolg → halber Schaden.</li>
+          <li><strong>Mage Hand</strong>Reichweite 30 ft. Unsichtbare Hand, eine Interaktion pro Runde (heben, ziehen, öffnen). Keine Gewalt.</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Ausrüstung</div>
+        <ul class="feature-list">
+          <li>Zauberstab · Dolch · Komponententasche · Lederrobe · Reisekleidung</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TIM ══ -->
+  <section class="card" id="tim">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="player-name">Spieler: Tim</div>
+        <h2>Tim</h2>
+        <div class="char-subtitle">Mensch · Paladin · Eid der Treue · Stufe 1</div>
+      </div>
+      <div class="stat-badges">
+        <div class="badge"><span class="badge-label">AC</span><span class="badge-val">18</span></div>
+        <div class="badge"><span class="badge-label">HP</span><span class="badge-val">13</span></div>
+        <div class="badge"><span class="badge-label">Init</span><span class="badge-val">+0</span></div>
+        <div class="badge"><span class="badge-label">DC</span><span class="badge-val">12</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div>
+        <div class="section-title">Attribute</div>
+        <div class="attr-grid">
+          <div class="attr-box"><span class="attr-name">STR</span><span class="attr-val">16</span><span class="attr-mod">+3</span></div>
+          <div class="attr-box"><span class="attr-name">DEX</span><span class="attr-val">10</span><span class="attr-mod">+0</span></div>
+          <div class="attr-box"><span class="attr-name">CON</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">INT</span><span class="attr-val">8</span><span class="attr-mod">−1</span></div>
+          <div class="attr-box"><span class="attr-name">WIS</span><span class="attr-val">12</span><span class="attr-mod">+1</span></div>
+          <div class="attr-box"><span class="attr-name">CHA</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Kampf</div>
+        <div class="combat-row">
+          <div class="combat-stat highlight"><span class="cs-label">Angriff</span><span class="cs-val">+5</span></div>
+          <div class="combat-stat"><span class="cs-label">Schaden</span><span class="cs-val">1d8+3</span></div>
+          <div class="combat-stat"><span class="cs-label">Bewegung</span><span class="cs-val">30 ft</span></div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="attack-block">
+            <span class="atk-weapon">⚔ Schwert (Melee)</span>
+            <div class="atk-hit"><span class="atk-label">Treffer</span><span class="atk-num">+5</span></div>
+            <div class="atk-dmg"><span class="atk-label">Schaden</span><span class="atk-num">1d8+3</span></div>
+          </div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="section-title">Rettungswürfe</div>
+          <ul class="feature-list"><li>WIS +3 &nbsp;·&nbsp; CHA +4</li></ul>
+          <div class="section-title" style="margin-top:0.7rem;">Fertigkeiten</div>
+          <ul class="feature-list"><li>Überzeugen +4 &nbsp;·&nbsp; Heilkunde +3</li></ul>
+        </div>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Klassen-Features</div>
+        <ul class="feature-list">
+          <li><strong>Lay on Hands</strong>Tagespool: 30 HP. Bonusaktion, Berührung. HP auf mehrere Ziele aufteilbar. Setzt sich erst zur nächsten Morgenröte zurück.</li>
+          <li><strong>Kampfstil: Schild</strong>+1 AC solange ein Schild getragen wird (bereits in AC 18 enthalten).</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Zauber Stufe 1 (2 Slots · DC 12)</div>
+        <ul class="feature-list">
+          <li><strong>Heilung (Cure Wounds)</strong>Berührung. Heile 1d8 + CHA (+2) HP an einem Ziel (max 10 HP).</li>
+          <li><strong>Segen (Bless)</strong>Bonusaktion (Konzentration). Bis zu 3 Verbündete in 30 ft erhalten +1d4 auf Attacken &amp; Rettungswürfe für 1 Minute.</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Ausrüstung</div>
+        <ul class="feature-list">
+          <li>Kettenhemd · Schild · Schwert · Heiliges Symbol · Reisekleidung</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ THOMAS ══ -->
+  <section class="card" id="thomas">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="player-name">Spieler: Thomas</div>
+        <h2>Dante Weisshorn</h2>
+        <div class="char-subtitle">Mensch · Paladin · Eid der Rache · Stufe 1</div>
+      </div>
+      <div class="stat-badges">
+        <div class="badge"><span class="badge-label">AC</span><span class="badge-val">18</span></div>
+        <div class="badge"><span class="badge-label">HP</span><span class="badge-val">13</span></div>
+        <div class="badge"><span class="badge-label">Init</span><span class="badge-val">+0</span></div>
+        <div class="badge"><span class="badge-label">DC</span><span class="badge-val">12</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div>
+        <div class="section-title">Attribute</div>
+        <div class="attr-grid">
+          <div class="attr-box"><span class="attr-name">STR</span><span class="attr-val">16</span><span class="attr-mod">+3</span></div>
+          <div class="attr-box"><span class="attr-name">DEX</span><span class="attr-val">10</span><span class="attr-mod">+0</span></div>
+          <div class="attr-box"><span class="attr-name">CON</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">INT</span><span class="attr-val">8</span><span class="attr-mod">−1</span></div>
+          <div class="attr-box"><span class="attr-name">WIS</span><span class="attr-val">12</span><span class="attr-mod">+1</span></div>
+          <div class="attr-box"><span class="attr-name">CHA</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Kampf</div>
+        <div class="combat-row">
+          <div class="combat-stat highlight"><span class="cs-label">Angriff</span><span class="cs-val">+5</span></div>
+          <div class="combat-stat"><span class="cs-label">Schaden</span><span class="cs-val">1d8+3</span></div>
+          <div class="combat-stat"><span class="cs-label">Bewegung</span><span class="cs-val">30 ft</span></div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="attack-block">
+            <span class="atk-weapon">⚔ Schwert (Melee)</span>
+            <div class="atk-hit"><span class="atk-label">Treffer</span><span class="atk-num">+5</span></div>
+            <div class="atk-dmg"><span class="atk-label">Schaden</span><span class="atk-num">1d8+3</span></div>
+          </div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="section-title">Rettungswürfe</div>
+          <ul class="feature-list"><li>WIS +3 &nbsp;·&nbsp; CHA +4</li></ul>
+          <div class="section-title" style="margin-top:0.7rem;">Fertigkeiten</div>
+          <ul class="feature-list"><li>Einschüchtern +4 &nbsp;·&nbsp; Wahrnehmung +3</li></ul>
+        </div>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Klassen-Features</div>
+        <ul class="feature-list">
+          <li><strong>Lay on Hands</strong>Tagespool: 30 HP. Wie Tim — Bonusaktion, Berührung, aufteilbar auf mehrere Ziele.</li>
+          <li><strong>Kampfstil: Schild</strong>+1 AC solange ein Schild getragen wird (bereits in AC 18 enthalten).</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Zauber Stufe 1 (2 Slots · DC 12)</div>
+        <ul class="feature-list">
+          <li><strong>Heilung (Cure Wounds)</strong>Berührung. Heile 1d8 + CHA (+2) HP an einem Ziel.</li>
+          <li><strong>Schild des Glaubens (Shield of Faith)</strong>Bonusaktion (Konzentration). Dich oder Verbündeten in 60 ft: +2 AC für 1 Minute.</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Ausrüstung</div>
+        <ul class="feature-list">
+          <li>Kettenhemd · Schild · Schwert · Heiliges Symbol · Reisekleidung</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RIDA ══ -->
+  <section class="card" id="rida">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="player-name">Spielerin: Rida</div>
+        <h2>Lunara Silberblatt</h2>
+        <div class="char-subtitle">Elf · Ranger · Horizon Walker · Stufe 1</div>
+      </div>
+      <div class="stat-badges">
+        <div class="badge"><span class="badge-label">AC</span><span class="badge-val">15</span></div>
+        <div class="badge"><span class="badge-label">HP</span><span class="badge-val">10</span></div>
+        <div class="badge"><span class="badge-label">Init</span><span class="badge-val">+3</span></div>
+        <div class="badge"><span class="badge-label">DC</span><span class="badge-val">12</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div>
+        <div class="section-title">Attribute</div>
+        <div class="attr-grid">
+          <div class="attr-box"><span class="attr-name">STR</span><span class="attr-val">10</span><span class="attr-mod">+0</span></div>
+          <div class="attr-box"><span class="attr-name">DEX</span><span class="attr-val">16</span><span class="attr-mod">+3</span></div>
+          <div class="attr-box"><span class="attr-name">CON</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">INT</span><span class="attr-val">10</span><span class="attr-mod">+0</span></div>
+          <div class="attr-box"><span class="attr-name">WIS</span><span class="attr-val">14</span><span class="attr-mod">+2</span></div>
+          <div class="attr-box"><span class="attr-name">CHA</span><span class="attr-val">8</span><span class="attr-mod">−1</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Kampf</div>
+        <div class="combat-row">
+          <div class="combat-stat highlight"><span class="cs-label">Angriff</span><span class="cs-val">+5</span></div>
+          <div class="combat-stat"><span class="cs-label">Schaden</span><span class="cs-val">1d8+3</span></div>
+          <div class="combat-stat"><span class="cs-label">Bewegung</span><span class="cs-val">30 ft</span></div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="attack-block">
+            <span class="atk-weapon">🏹 Langbogen (Ranged)</span>
+            <div class="atk-hit"><span class="atk-label">Treffer</span><span class="atk-num">+5</span></div>
+            <div class="atk-dmg"><span class="atk-label">Schaden</span><span class="atk-num">1d8+3</span></div>
+          </div>
+        </div>
+        <div style="margin-top:0.8rem;">
+          <div class="section-title">Rettungswürfe</div>
+          <ul class="feature-list"><li>DEX +5 &nbsp;·&nbsp; WIS +4</li></ul>
+          <div class="section-title" style="margin-top:0.7rem;">Fertigkeiten</div>
+          <ul class="feature-list"><li>Wahrnehmung +4 &nbsp;·&nbsp; Heimlichkeit +5 &nbsp;·&nbsp; Naturkunde +2</li></ul>
+        </div>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Klassen-Features <span class="homebrew-note">(Homebrew-Varianten)</span></div>
+        <ul class="feature-list">
+          <li><strong>Jägerinstinkt (Hunter's Mark)</strong>Bonusaktion: markiere einen Feind. Nächste Attacke gegen dieses Ziel in dieser Runde erhält +2 Schaden.</li>
+          <li><strong>Horizon Walker (Stufe 1 Feat)</strong>Wenn du einen Feind markierst, erhältst du +2 auf deinen nächsten Schadensroll gegen dieses Ziel bis Ende deines Zuges.</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Zauber Stufe 1 (2 Slots · DC 12) <span class="homebrew-note">(Homebrew)</span></div>
+        <ul class="feature-list">
+          <li><strong>Fährten lesen (Track)</strong>Aktion. Bestimme Richtung, Anzahl und Frische von Spuren in deiner Nähe.</li>
+          <li><strong>Heilende Kräuter (Cure Herb)</strong>Aktion. Heile 1d6 + WIS HP bei dir oder einem Verbündeten in 5 ft.</li>
+        </ul>
+      </div>
+      <div class="span-full">
+        <div class="section-title">Ausrüstung</div>
+        <ul class="feature-list">
+          <li>Studded Leather · Langbogen · Köcher (20× Pfeile) · Reisekleidung · Gürtelbeutel</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+    <section class="card" id="mert">
+      >MERT<
+    </section>
+    <section class="card" id="annu">
+      >ANNU<
+    </section>
+
+</main>
+
+<footer>Viel Spaß beim One-Shot! 🐉 &nbsp;·&nbsp; Lay on Hands nicht vergessen.</footer>
+
+</body>
+</html>
